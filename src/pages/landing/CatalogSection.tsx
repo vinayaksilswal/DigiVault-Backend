@@ -18,6 +18,13 @@ const categoryColors: Record<string, string> = {
   'Courses': 'from-emerald-500/20 to-teal-500/20 text-emerald-400',
 };
 
+const categoryGradients: Record<string, string> = {
+  'eBooks': 'from-blue-500/10',
+  'Templates': 'from-purple-500/10',
+  'Software': 'from-amber-500/10',
+  'Courses': 'from-emerald-500/10',
+};
+
 type FilterTab = 'all' | 'internal' | 'warriorplus';
 
 export default function CatalogSection() {
@@ -96,7 +103,7 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
       style={{ animationDelay: `${index * 100}ms` }}
     >
       {/* Product image placeholder with gradient */}
-      <div className={`h-48 bg-gradient-to-br ${colorClass.replace('text-', 'from-').split(' ')[0]}/10 to-transparent relative overflow-hidden`}>
+      <div className={`h-48 bg-gradient-to-br ${categoryGradients[product.category] || 'from-slate-500/10'} to-transparent relative overflow-hidden`}>
         <div className="absolute inset-0 flex items-center justify-center">
           <CategoryIcon className={`w-16 h-16 ${colorClass.split(' ').pop()} opacity-30`} />
         </div>
