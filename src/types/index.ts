@@ -21,12 +21,14 @@ export interface Product {
   price: number;
   category: string;
   imageUrl: string;
+  images?: string[];
   downloadUrl: string;
   isActive: boolean;
   source: ProductSource;
   warriorPlusId?: string;
   affiliateLink?: string;
   jvPageUrl?: string;
+  paymentLink?: string;
   createdAt: string;
   updatedAt: string;
 }

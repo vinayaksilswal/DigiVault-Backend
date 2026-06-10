@@ -13,12 +13,14 @@ interface ProductFormData {
   price: string;
   category: string;
   imageUrl: string;
+  images: string;
   downloadUrl: string;
   isActive: boolean;
   source: ProductSource;
   warriorPlusId: string;
   affiliateLink: string;
   jvPageUrl: string;
+  paymentLink: string;
 }
 
 const emptyForm: ProductFormData = {
@@ -27,12 +29,14 @@ const emptyForm: ProductFormData = {
   price: '',
   category: 'eBooks',
   imageUrl: '',
+  images: '',
   downloadUrl: '',
   isActive: true,
   source: 'internal',
   warriorPlusId: '',
   affiliateLink: '',
   jvPageUrl: '',
+  paymentLink: '',
 };
 
 const categories = ['eBooks', 'Courses', 'Templates', 'Software'];
@@ -64,12 +68,14 @@ export default function ProductManager() {
       price: product.price.toString(),
       category: product.category,
       imageUrl: product.imageUrl,
+      images: product.images ? product.images.join(', ') : '',
       downloadUrl: product.downloadUrl,
       isActive: product.isActive,
       source: product.source,
       warriorPlusId: product.warriorPlusId || '',
       affiliateLink: product.affiliateLink || '',
       jvPageUrl: product.jvPageUrl || '',
+      paymentLink: product.paymentLink || '',
     });
     setEditingId(product.id);
     setModalOpen(true);
@@ -77,18 +83,24 @@ export default function ProductManager() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    const imagesArray = form.images
+      ? form.images.split(',').map((img) => img.trim()).filter(Boolean)
+      : [];
+
     const productData = {
       name: form.name,
       description: form.description,
       price: parseFloat(form.price) || 0,
       category: form.category,
       imageUrl: form.imageUrl,
+      images: imagesArray,
       downloadUrl: form.downloadUrl,
       isActive: form.isActive,
       source: form.source,
       warriorPlusId: form.source === 'warriorplus' ? form.warriorPlusId : undefined,
       affiliateLink: form.source === 'warriorplus' ? form.affiliateLink : undefined,
       jvPageUrl: form.source === 'warriorplus' ? form.jvPageUrl : undefined,
+      paymentLink: form.source === 'internal' ? form.paymentLink : undefined,
     };
 
     if (editingId) {
@@ -347,24 +359,52 @@ export default function ProductManager() {
                 />
               </div>
 
-              {/* WarriorPlus Fields */}
+              {/* Product Photos */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-slate-300 mb-2">Main Product Image URL</label>
+                  <input
+                    type="url"
+                    value={form.imageUrl}
+                    onChange={(e) => setForm({ ...form, imageUrl: e.target.value })}
+                    className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 text-sm"
+                    placeholder="e.g., https://images.unsplash.com/photo-..."
+                  />
+                </div>
+                <div>
+                  <label className="block text-sm font-medium text-slate-300 mb-2">Additional Photo URLs (comma-separated)</label>
+                  <input
+                    type="text"
+                    value={form.images}
+                    onChange={(e) => setForm({ ...form, images: e.target.value })}
+                    className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 text-sm"
+                    placeholder="url1, url2, url3"
+                  />
+                </div>
+              </div>
+
+              {/* Payment Link for Internal Products */}
+              {form.source === 'internal' && (
+                <div>
+                  <label className="block text-sm font-medium text-slate-300 mb-2">Payment Link / Custom Checkout URL (Optional)</label>
+                  <input
+                    type="url"
+                    value={form.paymentLink}
+                    onChange={(e) => setForm({ ...form, paymentLink: e.target.value })}
+                    className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-emerald-500/50 text-sm"
+                    placeholder="e.g., https://buy.stripe.com/..."
+                  />
+                  <p className="text-xs text-slate-500 mt-1.5">If left blank, the built-in Stripe simulation checkout page will be used.</p>
+                </div>
+              )}
+
+              {/* WarriorPlus Fields (Affiliate Link Only) */}
               {form.source === 'warriorplus' && (
                 <div className="space-y-4 p-4 rounded-xl bg-orange-500/5 border border-orange-500/20">
                   <h4 className="text-sm font-semibold text-orange-400 flex items-center gap-2">
                     <ExternalLink className="w-4 h-4" />
                     WarriorPlus Configuration
                   </h4>
-
-                  <div>
-                    <label className="block text-sm font-medium text-slate-300 mb-2">WarriorPlus Product ID</label>
-                    <input
-                      type="text"
-                      value={form.warriorPlusId}
-                      onChange={(e) => setForm({ ...form, warriorPlusId: e.target.value })}
-                      className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-orange-500/50 text-sm"
-                      placeholder="e.g., wp-abc123"
-                    />
-                  </div>
 
                   <div>
                     <label className="block text-sm font-medium text-slate-300 mb-2">Affiliate Link</label>
@@ -374,17 +414,7 @@ export default function ProductManager() {
                       onChange={(e) => setForm({ ...form, affiliateLink: e.target.value })}
                       className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-orange-500/50 text-sm"
                       placeholder="https://warriorplus.com/o2/a/..."
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-medium text-slate-300 mb-2">JV/Sales Page URL (optional)</label>
-                    <input
-                      type="url"
-                      value={form.jvPageUrl}
-                      onChange={(e) => setForm({ ...form, jvPageUrl: e.target.value })}
-                      className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-orange-500/50 text-sm"
-                      placeholder="https://warriorplus.com/jv/..."
+                      required
                     />
                   </div>
                 </div>
@@ -393,8 +423,8 @@ export default function ProductManager() {
               {/* Active Toggle */}
               <div className="flex items-center justify-between p-4 rounded-xl bg-white/[0.03] border border-white/10">
                 <div>
-                  <p className="text-sm font-medium text-white">Active on Storefront</p>
-                  <p className="text-xs text-slate-500 mt-0.5">Product will be visible to customers when active</p>
+                  <p className="text-sm font-medium text-white">Put product live to the market</p>
+                  <p className="text-xs text-slate-500 mt-0.5">Product will be visible in the marketplace and catalog when live</p>
                 </div>
                 <button
                   type="button"

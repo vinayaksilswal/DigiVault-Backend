@@ -56,7 +56,6 @@ export default function Footer() {
                 { label: 'Sign In', to: '/login' },
                 { label: 'Create Account', to: '/signup' },
                 { label: 'My Dashboard', to: '/dashboard' },
-                { label: 'Admin Panel', to: '/admin' },
               ].map((item) => (
                 <li key={item.label}>
                   <Link to={item.to} className="text-slate-400 hover:text-emerald-400 text-sm transition-colors">

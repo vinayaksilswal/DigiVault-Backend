@@ -71,7 +71,11 @@ const SEED_PRODUCTS: Product[] = [
     description: 'A comprehensive 200-page guide covering advanced SEO strategies, keyword research frameworks, and link building tactics used by top agencies. Includes templates and checklists.',
     price: 47,
     category: 'eBooks',
-    imageUrl: '',
+    imageUrl: 'https://images.unsplash.com/photo-1544716278-ca5e3f4abd8c?auto=format&fit=crop&w=800&q=80',
+    images: [
+      'https://images.unsplash.com/photo-1506880018603-83d5b814b5a6?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=800&q=80'
+    ],
     downloadUrl: '/downloads/seo-mastery-guide.pdf',
     isActive: true,
     source: 'internal',
@@ -84,7 +88,11 @@ const SEED_PRODUCTS: Product[] = [
     description: 'Pre-built automation templates for scheduling, analytics tracking, and engagement workflows. Compatible with all major social platforms. Set up in under 10 minutes.',
     price: 67,
     category: 'Templates',
-    imageUrl: '',
+    imageUrl: 'https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?auto=format&fit=crop&w=800&q=80',
+    images: [
+      'https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=800&q=80'
+    ],
     downloadUrl: '/downloads/social-toolkit.zip',
     isActive: true,
     source: 'internal',
@@ -97,7 +105,11 @@ const SEED_PRODUCTS: Product[] = [
     description: 'Master AI-powered copywriting with 50+ proven prompt templates, swipe files, and a step-by-step system for creating high-converting sales copy in minutes.',
     price: 37,
     category: 'Courses',
-    imageUrl: '',
+    imageUrl: 'https://images.unsplash.com/photo-1677442136019-21780efad99a?auto=format&fit=crop&w=800&q=80',
+    images: [
+      'https://images.unsplash.com/photo-1620712943543-bcc4688e7485?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1531297484001-80022131f5a1?auto=format&fit=crop&w=800&q=80'
+    ],
     downloadUrl: '/downloads/ai-copywriting.zip',
     isActive: true,
     source: 'warriorplus',
@@ -113,7 +125,10 @@ const SEED_PRODUCTS: Product[] = [
     description: 'Complete email marketing funnel system with 30 done-for-you email sequences, landing page templates, and split-testing strategies for maximum conversions.',
     price: 27,
     category: 'Templates',
-    imageUrl: '',
+    imageUrl: 'https://images.unsplash.com/photo-1557200134-90327ee9fafa?auto=format&fit=crop&w=800&q=80',
+    images: [
+      'https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=800&q=80'
+    ],
     downloadUrl: '/downloads/email-funnel.zip',
     isActive: true,
     source: 'warriorplus',
@@ -128,7 +143,11 @@ const SEED_PRODUCTS: Product[] = [
     description: 'Learn to create scroll-stopping video content. Covers scripting, shooting, editing, and distribution strategies across YouTube, TikTok, and Instagram Reels.',
     price: 97,
     category: 'Courses',
-    imageUrl: '',
+    imageUrl: 'https://images.unsplash.com/photo-1626379616459-b2ce1d9decbc?auto=format&fit=crop&w=800&q=80',
+    images: [
+      'https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1574717024653-61fd2cf4d44d?auto=format&fit=crop&w=800&q=80'
+    ],
     downloadUrl: '/downloads/video-masterclass.zip',
     isActive: true,
     source: 'internal',
@@ -141,7 +160,11 @@ const SEED_PRODUCTS: Product[] = [
     description: 'Collection of 10 premium, conversion-optimized WordPress themes designed for affiliate marketing, digital product sales, and membership sites.',
     price: 57,
     category: 'Software',
-    imageUrl: '',
+    imageUrl: 'https://images.unsplash.com/photo-1531403009284-440f080d1e12?auto=format&fit=crop&w=800&q=80',
+    images: [
+      'https://images.unsplash.com/photo-1507238691740-187a5b1d37b8?auto=format&fit=crop&w=800&q=80',
+      'https://images.unsplash.com/photo-1581291518655-9523c932ded7?auto=format&fit=crop&w=800&q=80'
+    ],
     downloadUrl: '/downloads/wp-themes.zip',
     isActive: true,
     source: 'internal',
@@ -183,7 +206,8 @@ const SEED_ORDERS: Order[] = [
 
 // ── Initialize store with seed data if fresh ──────────
 export function initializeDataStore(): void {
-  if (localStorage.getItem(KEYS.initialized)) return;
+  const forceResetKey = 'dv_initialized_v2';
+  if (localStorage.getItem(forceResetKey)) return;
 
   setStore<User>(KEYS.users, [SEED_ADMIN, SEED_CUSTOMER]);
   setStore<Product>(KEYS.products, SEED_PRODUCTS);
@@ -192,6 +216,7 @@ export function initializeDataStore(): void {
   setStore<WebhookEvent>(KEYS.webhookEvents, []);
 
   localStorage.setItem(KEYS.initialized, 'true');
+  localStorage.setItem(forceResetKey, 'true');
 }
 
 // ── User CRUD ─────────────────────────────────────────

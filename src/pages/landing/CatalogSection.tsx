@@ -98,15 +98,24 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
   const colorClass = categoryColors[product.category] || 'from-slate-500/20 to-slate-500/20 text-slate-400';
 
   return (
-    <div
-      className="group relative bg-white/[0.03] border border-white/10 rounded-2xl overflow-hidden hover:border-emerald-500/30 hover:bg-white/[0.05] transition-all duration-300 hover:-translate-y-1"
+    <Link
+      to={`/product/${product.id}`}
+      className="group block relative bg-white/[0.03] border border-white/10 rounded-2xl overflow-hidden hover:border-emerald-500/30 hover:bg-white/[0.05] transition-all duration-300 hover:-translate-y-1 cursor-pointer"
       style={{ animationDelay: `${index * 100}ms` }}
     >
-      {/* Product image placeholder with gradient */}
+      {/* Product image with gradient fallback */}
       <div className={`h-48 bg-gradient-to-br ${categoryGradients[product.category] || 'from-slate-500/10'} to-transparent relative overflow-hidden`}>
-        <div className="absolute inset-0 flex items-center justify-center">
-          <CategoryIcon className={`w-16 h-16 ${colorClass.split(' ').pop()} opacity-30`} />
-        </div>
+        {product.imageUrl ? (
+          <img
+            src={product.imageUrl}
+            alt={product.name}
+            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+          />
+        ) : (
+          <div className="absolute inset-0 flex items-center justify-center">
+            <CategoryIcon className={`w-16 h-16 ${colorClass.split(' ').pop()} opacity-30`} />
+          </div>
+        )}
         
         {/* Source badge */}
         <div className="absolute top-4 right-4">
@@ -144,27 +153,16 @@ function ProductCard({ product, index }: { product: Product; index: number }) {
             <span className="text-slate-500 text-sm ml-1">USD</span>
           </div>
           
-          {product.source === 'warriorplus' && product.affiliateLink ? (
-            <a
-              href={product.affiliateLink}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center gap-2 px-5 py-2.5 bg-orange-600 hover:bg-orange-500 text-white text-sm font-semibold rounded-xl transition-all duration-200 shadow-lg shadow-orange-600/20"
-            >
-              Get It
-              <ExternalLink className="w-3.5 h-3.5" />
-            </a>
-          ) : (
-            <Link
-              to="/login"
-              className="flex items-center gap-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold rounded-xl transition-all duration-200 shadow-lg shadow-emerald-600/20"
-            >
-              Buy Now
-              <ShoppingCart className="w-3.5 h-3.5" />
-            </Link>
-          )}
+          <span className={`flex items-center gap-2 px-5 py-2.5 text-sm font-semibold rounded-xl transition-all duration-200 shadow-lg ${
+            product.source === 'warriorplus'
+              ? 'bg-orange-600 group-hover:bg-orange-500 text-white shadow-orange-600/20'
+              : 'bg-emerald-600 group-hover:bg-emerald-500 text-white shadow-emerald-600/20'
+          }`}>
+            View Details
+            <ExternalLink className="w-3.5 h-3.5" />
+          </span>
         </div>
       </div>
-    </div>
+    </Link>
   );
 }

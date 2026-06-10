@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { Download, Package, Calendar, ExternalLink, BookOpen, Palette, Code, Video } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useOrders } from '../../contexts/OrderContext';
@@ -110,13 +111,13 @@ export default function MyLibrary() {
           <p className="text-slate-400 text-sm mt-2 max-w-sm mx-auto">
             Products you purchase will appear here for instant download.
           </p>
-          <a
-            href="/#catalog"
+          <Link
+            to="/marketplace"
             className="inline-flex items-center gap-2 mt-6 px-6 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold rounded-xl transition-all"
           >
             Browse Products
             <ExternalLink className="w-3.5 h-3.5" />
-          </a>
+          </Link>
         </div>
       )}
     </div>

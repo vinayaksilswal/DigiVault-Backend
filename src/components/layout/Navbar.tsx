@@ -48,14 +48,14 @@ export default function Navbar() {
             >
               Home
             </Link>
-            <a
-              href="#catalog"
+            <Link
+              to="/marketplace"
               className="text-slate-300 hover:text-white transition-colors text-sm font-medium"
             >
               Products
-            </a>
+            </Link>
             <a
-              href="#testimonials"
+              href="/#testimonials"
               className="text-slate-300 hover:text-white transition-colors text-sm font-medium"
             >
               Reviews
@@ -66,15 +66,6 @@ export default function Navbar() {
           <div className="hidden md:flex items-center gap-3">
             {isAuthenticated ? (
               <div className="flex items-center gap-3">
-                {isAdmin ? (
-                  <Link
-                    to="/admin"
-                    className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-300 hover:text-white transition-colors"
-                  >
-                    <LayoutDashboard className="w-4 h-4" />
-                    Admin Panel
-                  </Link>
-                ) : (
                   <Link
                     to="/dashboard"
                     className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-300 hover:text-white transition-colors"
@@ -82,7 +73,6 @@ export default function Navbar() {
                     <User className="w-4 h-4" />
                     My Dashboard
                   </Link>
-                )}
                 <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/5 border border-white/10">
                   <div className="w-7 h-7 rounded-full bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-center">
                     <span className="text-emerald-400 text-xs font-bold">
@@ -133,20 +123,20 @@ export default function Navbar() {
             <Link to="/" className="block text-slate-300 hover:text-white py-2 text-sm font-medium">
               Home
             </Link>
-            <a href="#catalog" className="block text-slate-300 hover:text-white py-2 text-sm font-medium">
+            <Link to="/marketplace" className="block text-slate-300 hover:text-white py-2 text-sm font-medium">
               Products
-            </a>
-            <a href="#testimonials" className="block text-slate-300 hover:text-white py-2 text-sm font-medium">
+            </Link>
+            <a href="/#testimonials" className="block text-slate-300 hover:text-white py-2 text-sm font-medium">
               Reviews
             </a>
             <div className="pt-4 border-t border-white/10 space-y-3">
               {isAuthenticated ? (
                 <>
                   <Link
-                    to={isAdmin ? '/admin' : '/dashboard'}
+                    to="/dashboard"
                     className="block w-full px-4 py-2.5 text-sm font-medium text-center text-white bg-emerald-600 rounded-xl"
                   >
-                    {isAdmin ? 'Admin Panel' : 'My Dashboard'}
+                    My Dashboard
                   </Link>
                   <button
                     onClick={logout}

@@ -7,6 +7,9 @@ import ProtectedRoute from './components/guards/ProtectedRoute';
 
 // Landing
 import LandingPage from './pages/landing/LandingPage';
+import MarketplacePage from './pages/landing/MarketplacePage';
+import ProductDetailPage from './pages/landing/ProductDetailPage';
+import CheckoutPage from './pages/landing/CheckoutPage';
 
 // Auth
 import LoginPage from './pages/auth/LoginPage';
@@ -37,6 +40,9 @@ export default function App() {
       <Routes>
         {/* Public Routes */}
         <Route path="/" element={<LandingPage />} />
+        <Route path="/marketplace" element={<MarketplacePage />} />
+        <Route path="/product/:id" element={<ProductDetailPage />} />
+        <Route path="/checkout/:id" element={<CheckoutPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
