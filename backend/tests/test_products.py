@@ -102,3 +102,44 @@ async def test_list_products_visibility(client: AsyncClient, admin_token: str, d
     assert admin_res.status_code == 200
     admin_data = admin_res.json()
     assert len(admin_data) == 2
+
+@pytest.mark.asyncio
+async def test_delete_product_with_orders_cascade(client: AsyncClient, admin_token: str, db: AsyncSession):
+    """Test that deleting a product with associated orders succeeds due to CASCADE constraints."""
+    # Create a product
+    product = models.Product(
+        id="prod-cascade-test", name="Cascade Test Product", description="Details", price=10.00,
+        category="Software", image_url="img.jpg", download_url="doc.zip", is_active=True
+    )
+    # Create a customer user
+    customer = models.User(
+        id="cust-cascade-test", email="cust_cascade@test.com", name="Cascade Customer",
+        password_hash=security.hash_password("Demo123!"), role="customer"
+    )
+    db.add_all([product, customer])
+    await db.commit()
+
+    # Create an order referencing this product
+    order = models.Order(
+        id="ord-cascade-test", user_id="cust-cascade-test", product_id="prod-cascade-test",
+        amount=10.00, status="completed", source="stripe"
+    )
+    db.add(order)
+    await db.commit()
+
+    # Delete the product as admin
+    headers = {"Authorization": f"Bearer {admin_token}"}
+    res = await client.delete("/api/v1/products/prod-cascade-test", headers=headers)
+    assert res.status_code == 200
+    assert res.json()["success"] is True
+
+    # Expire test DB session cache since the DELETE API request ran in a separate DB session
+    db.expire_all()
+
+    # Verify product is deleted from the DB
+    prod_in_db = await db.get(models.Product, "prod-cascade-test")
+    assert prod_in_db is None
+
+    # Verify associated order is also cascade deleted from the DB
+    order_in_db = await db.get(models.Order, "ord-cascade-test")
+    assert order_in_db is None

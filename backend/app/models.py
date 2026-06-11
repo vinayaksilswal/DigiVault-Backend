@@ -39,8 +39,8 @@ class Product(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
-    orders: Mapped[List["Order"]] = relationship("Order", back_populates="product")
-    download_links: Mapped[List["DownloadLink"]] = relationship("DownloadLink", back_populates="product")
+    orders: Mapped[List["Order"]] = relationship("Order", back_populates="product", cascade="all, delete-orphan")
+    download_links: Mapped[List["DownloadLink"]] = relationship("DownloadLink", back_populates="product", cascade="all, delete-orphan")
 
 
 class Order(Base):
@@ -48,7 +48,7 @@ class Order(Base):
 
     id: Mapped[str] = mapped_column(String, primary_key=True)
     user_id: Mapped[str] = mapped_column(String, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
-    product_id: Mapped[str] = mapped_column(String, ForeignKey("products.id", ondelete="RESTRICT"), nullable=False, index=True)
+    product_id: Mapped[str] = mapped_column(String, ForeignKey("products.id", ondelete="CASCADE"), nullable=False, index=True)
     amount: Mapped[float] = mapped_column(Float, nullable=False)
     status: Mapped[str] = mapped_column(String, default="pending", nullable=False)  # completed / pending / refunded
     source: Mapped[str] = mapped_column(String, default="stripe", nullable=False)  # stripe / warriorplus

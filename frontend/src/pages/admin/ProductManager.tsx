@@ -113,11 +113,17 @@ export default function ProductManager() {
     setModalOpen(false);
   };
 
-  const handleDelete = (id: string) => {
+  const handleDelete = async (id: string) => {
     const product = products.find((p) => p.id === id);
-    deleteProduct(id);
-    addToast({ type: 'success', title: 'Product deleted', message: `"${product?.name}" has been removed.` });
-    setDeleteConfirm(null);
+    try {
+      await deleteProduct(id);
+      addToast({ type: 'success', title: 'Product deleted', message: `"${product?.name}" has been removed.` });
+    } catch (err: any) {
+      console.error(err);
+      addToast({ type: 'error', title: 'Delete failed', message: err.message || 'An error occurred while deleting the product.' });
+    } finally {
+      setDeleteConfirm(null);
+    }
   };
 
   return (
