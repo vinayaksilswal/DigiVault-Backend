@@ -44,11 +44,18 @@ class Settings(BaseSettings):
     @property
     def cors_origins_list(self) -> List[str]:
         if not self.CORS_ORIGINS:
-            return []
-        # Allow wildcard or commas
-        if self.CORS_ORIGINS == "*":
+            origins = []
+        elif self.CORS_ORIGINS == "*":
             return ["*"]
-        return [origin.strip() for origin in self.CORS_ORIGINS.split(",") if origin.strip()]
+        else:
+            origins = [origin.strip() for origin in self.CORS_ORIGINS.split(",") if origin.strip()]
+        
+        # Always allow the production frontend URL in CORS
+        prod_origin = "https://ivory-zebra-939186.hostingersite.com"
+        if prod_origin not in origins:
+            origins.append(prod_origin)
+            
+        return origins
 
     class Config:
         env_file = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".env")
