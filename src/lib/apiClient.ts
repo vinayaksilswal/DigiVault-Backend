@@ -8,7 +8,7 @@ const getApiBaseUrl = (): string => {
     return 'http://localhost:8000/api/v1';
   }
   
-  return `${window.location.origin}/api/v1`;
+  return 'https://digivault-backend-lmuu.onrender.com/api/v1';
 };
 
 const API_BASE_URL = getApiBaseUrl();
