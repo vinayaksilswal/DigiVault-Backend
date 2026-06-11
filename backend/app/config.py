@@ -17,8 +17,7 @@ class Settings(BaseSettings):
     # WarriorPlus Config
     WARRIORPLUS_SECURITY_KEY: str = "sk_test_digivault_demo"
     
-    # CORS Config
-    CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173"
+    CORS_ORIGINS: str = "http://localhost:5173,http://127.0.0.1:5173,https://ivory-zebra-939186.hostingersite.com"
     
     # Database Connection Pool settings
     DB_POOL_SIZE: int = 5
