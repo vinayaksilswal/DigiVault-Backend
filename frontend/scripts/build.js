@@ -25,7 +25,10 @@ try {
   execSync('tsc -b', { stdio: 'inherit' });
 
   console.log('Building assets with Vite...');
-  execSync('.node-x64\\node.exe node_modules\\vite\\bin\\vite.js build', { stdio: 'inherit' });
+  const nodeBin = existsSync(join(rootDir, '..', '.node-x64', 'node.exe'))
+    ? '..\\.node-x64\\node.exe'
+    : 'node';
+  execSync(`${nodeBin} node_modules\\vite\\bin\\vite.js build`, { stdio: 'inherit' });
 } catch (buildError) {
   console.error('Build failed, aborting restore.');
   

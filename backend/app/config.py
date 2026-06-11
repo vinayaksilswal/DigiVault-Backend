@@ -31,6 +31,35 @@ class Settings(BaseSettings):
             url = url.replace("postgres://", "postgresql+asyncpg://", 1)
         elif url.startswith("postgresql://"):
             url = url.replace("postgresql://", "postgresql+asyncpg://", 1)
+            
+        # Clean up query parameters for asyncpg compatibility
+        if "?" in url:
+            base, query = url.split("?", 1)
+            params = query.split("&")
+            new_params = []
+            has_ssl = False
+            for param in params:
+                if "=" in param:
+                    k, v = param.split("=", 1)
+                    if k == "sslmode" and v in ("require", "verify-ca", "verify-full"):
+                        has_ssl = True
+                    elif k == "ssl" and v.lower() in ("true", "require"):
+                        has_ssl = True
+                    elif k in ("sslmode", "channel_binding"):
+                        # Remove parameters incompatible with asyncpg
+                        continue
+                    else:
+                        new_params.append(param)
+                else:
+                    new_params.append(param)
+            
+            if has_ssl:
+                new_params.append("ssl=require")
+                
+            if new_params:
+                url = f"{base}?{'&'.join(new_params)}"
+            else:
+                url = base
         return url
 
     @property
