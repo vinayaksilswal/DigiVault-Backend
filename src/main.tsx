@@ -6,11 +6,7 @@ import { AuthProvider } from './contexts/AuthContext';
 import { ProductProvider } from './contexts/ProductContext';
 import { OrderProvider } from './contexts/OrderContext';
 import { ToastProvider } from './contexts/ToastContext';
-import { initializeDataStore } from './lib/datastore';
 import './index.css';
-
-// Initialize seed data on first load
-initializeDataStore();
 
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>

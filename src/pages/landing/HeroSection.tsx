@@ -1,6 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowRight, Play, Shield, Zap } from 'lucide-react';
+import { ArrowRight, Shield, Zap } from 'lucide-react';
 
 export default function HeroSection() {
   return (
@@ -52,13 +51,6 @@ export default function HeroSection() {
             Browse Products
             <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
           </a>
-          <Link
-            to="/signup"
-            className="group flex items-center gap-2 px-8 py-4 bg-white/5 hover:bg-white/10 text-white font-semibold rounded-2xl border border-white/10 hover:border-white/20 transition-all duration-300 text-sm"
-          >
-            <Play className="w-4 h-4" />
-            Start Selling
-          </Link>
         </div>
 
         {/* Stats bar */}

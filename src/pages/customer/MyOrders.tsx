@@ -1,7 +1,6 @@
 import React from 'react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useOrders } from '../../contexts/OrderContext';
-import { ProductStore } from '../../lib/datastore';
 
 export default function MyOrders() {
   const { user } = useAuth();
@@ -15,11 +14,13 @@ export default function MyOrders() {
 
   return (
     <div className="space-y-6">
+      {/* Title */}
       <div>
         <h2 className="text-xl font-bold text-white">Order History</h2>
         <p className="text-sm text-slate-400 mt-1">{userOrders.length} total orders</p>
       </div>
 
+      {/* Orders Table */}
       <div className="bg-white/[0.03] border border-white/10 rounded-2xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full">
@@ -34,7 +35,7 @@ export default function MyOrders() {
             </thead>
             <tbody className="divide-y divide-white/5">
               {userOrders.map((order) => {
-                const product = ProductStore.getById(order.productId);
+                const product = (order as any).product;
                 return (
                   <tr key={order.id} className="hover:bg-white/[0.02] transition-colors">
                     <td className="px-6 py-4 text-sm text-white">{product?.name || 'Unknown Product'}</td>

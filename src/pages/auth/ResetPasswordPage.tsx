@@ -11,15 +11,18 @@ export default function ResetPasswordPage() {
   const [message, setMessage] = useState('');
   const { resetPassword } = useAuth();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
-    setTimeout(() => {
-      const result = resetPassword(email);
+    try {
+      const result = await resetPassword(email);
       setIsLoading(false);
       setMessage(result.message);
       if (result.success) setIsSent(true);
-    }, 800);
+    } catch (err: any) {
+      setIsLoading(false);
+      setMessage(err.message || 'An error occurred.');
+    }
   };
 
   return (

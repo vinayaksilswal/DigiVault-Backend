@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { ShoppingBag, Search, Filter } from 'lucide-react';
 import { useOrders } from '../../contexts/OrderContext';
-import { ProductStore, UserStore } from '../../lib/datastore';
 import { OrderStatus, OrderSource } from '../../types';
 
 export default function OrdersPage() {
@@ -11,12 +10,13 @@ export default function OrdersPage() {
   const [sourceFilter, setSourceFilter] = useState<OrderSource | 'all'>('all');
 
   const filteredOrders = orders.filter((order) => {
-    const customer = UserStore.getById(order.userId);
-    const product = ProductStore.getById(order.productId);
+    const customer = (order as any).user;
+    const product = (order as any).product;
     const matchesSearch =
       customer?.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
       customer?.email?.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      product?.name?.toLowerCase().includes(searchQuery.toLowerCase());
+      product?.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      order.buyerEmail?.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = statusFilter === 'all' || order.status === statusFilter;
     const matchesSource = sourceFilter === 'all' || order.source === sourceFilter;
     return (searchQuery === '' || matchesSearch) && matchesStatus && matchesSource;
@@ -79,8 +79,8 @@ export default function OrdersPage() {
             </thead>
             <tbody className="divide-y divide-white/5">
               {filteredOrders.map((order) => {
-                const customer = UserStore.getById(order.userId);
-                const product = ProductStore.getById(order.productId);
+                const customer = (order as any).user;
+                const product = (order as any).product;
                 return (
                   <tr key={order.id} className="hover:bg-white/[0.02] transition-colors">
                     <td className="px-6 py-4 text-xs text-slate-500 font-mono">{order.id.slice(0, 8)}...</td>

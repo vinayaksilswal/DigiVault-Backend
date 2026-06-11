@@ -1,9 +1,9 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Download, Package, Calendar, ExternalLink, BookOpen, Palette, Code, Video } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
 import { useOrders } from '../../contexts/OrderContext';
-import { ProductStore } from '../../lib/datastore';
+import { apiClient, API_BASE_URL } from '../../lib/apiClient';
 
 const categoryIcons: Record<string, React.ElementType> = {
   'eBooks': BookOpen,
@@ -19,17 +19,52 @@ const categoryColors: Record<string, string> = {
   'Courses': 'from-emerald-500 to-teal-500',
 };
 
+interface DownloadLink {
+  id: string;
+  productId: string;
+  token: string;
+}
+
 export default function MyLibrary() {
   const { user } = useAuth();
   const { getOrdersByUser } = useOrders();
+  const [downloadLinks, setDownloadLinks] = useState<DownloadLink[]>([]);
+  const [loadingLinks, setLoadingLinks] = useState(true);
+
+  // Load download tokens on mount
+  useEffect(() => {
+    const fetchLinks = async () => {
+      try {
+        const links = await apiClient.get<DownloadLink[]>('/downloads/user');
+        setDownloadLinks(links);
+      } catch (err) {
+        console.error('Failed to load download tokens:', err);
+      } finally {
+        setLoadingLinks(false);
+      }
+    };
+    if (user) {
+      fetchLinks();
+    }
+  }, [user]);
 
   if (!user) return null;
 
   const userOrders = getOrdersByUser(user.id).filter((o) => o.status === 'completed');
   const purchasedProducts = userOrders.map((order) => {
-    const product = ProductStore.getById(order.productId);
+    const product = (order as any).product;
     return { order, product };
   }).filter((item) => item.product);
+
+  const handleDownload = (productId: string, productName: string) => {
+    const link = downloadLinks.find((l) => l.productId === productId);
+    if (link) {
+      // Direct the browser to the secure file streaming endpoint on our python server
+      window.open(`${API_BASE_URL}/downloads/file/${link.token}`, '_blank');
+    } else {
+      alert(`Could not resolve download token for "${productName}". Please contact support.`);
+    }
+  };
 
   return (
     <div className="space-y-8">
@@ -91,10 +126,9 @@ export default function MyLibrary() {
 
                   {/* Download Button */}
                   <button
-                    onClick={() => {
-                      alert(`Download started for: ${product.name}\nFile: ${product.downloadUrl}\n\n(In production, this would trigger a secure file download with token authentication.)`);
-                    }}
-                    className="mt-4 w-full flex items-center justify-center gap-2 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold rounded-xl transition-all duration-200 shadow-lg shadow-emerald-600/20 group-hover:shadow-emerald-500/30"
+                    onClick={() => handleDownload(product.id, product.name)}
+                    disabled={loadingLinks}
+                    className="mt-4 w-full flex items-center justify-center gap-2 py-2.5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-sm font-semibold rounded-xl transition-all duration-200 shadow-lg shadow-emerald-600/20 group-hover:shadow-emerald-500/30"
                   >
                     <Download className="w-4 h-4" />
                     Download

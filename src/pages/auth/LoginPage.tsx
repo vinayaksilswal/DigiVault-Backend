@@ -15,25 +15,24 @@ export default function LoginPage() {
   const { addToast } = useToast();
   const navigate = useNavigate();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
     setIsLoading(true);
 
-    setTimeout(() => {
-      const result = login(email, password);
+    try {
+      const result = await login(email, password);
       setIsLoading(false);
       if (result.success) {
         addToast({ type: 'success', title: 'Welcome back!', message: 'You have been signed in successfully.' });
-        // Check if admin to redirect appropriately
-        const user = JSON.parse(localStorage.getItem('dv_users') || '[]').find(
-          (u: any) => u.email.toLowerCase() === email.toLowerCase()
-        );
-        navigate(user?.role === 'admin' ? '/admin' : '/dashboard');
+        navigate((result as any).role === 'admin' ? '/admin' : '/dashboard');
       } else {
         setError(result.error || 'Login failed');
       }
-    }, 600);
+    } catch (err: any) {
+      setIsLoading(false);
+      setError(err.message || 'Login failed');
+    }
   };
 
   return (

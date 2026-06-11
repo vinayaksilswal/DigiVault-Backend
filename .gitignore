@@ -32,3 +32,14 @@ yarn-error.log*
 # Misc
 *.tsbuildinfo
 .node-x64/
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.db
+*.sqlite
+backend/.env

@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { DollarSign, ShoppingBag, Package, TrendingUp, ArrowUpRight, Clock } from 'lucide-react';
 import { useOrders } from '../../contexts/OrderContext';
 import { useProducts } from '../../contexts/ProductContext';
-import { ProductStore, UserStore } from '../../lib/datastore';
 
 export default function AdminDashboard() {
   const { metrics, recentOrders, getRevenueByDay } = useOrders();
@@ -126,8 +125,8 @@ export default function AdminDashboard() {
             </thead>
             <tbody className="divide-y divide-white/5">
               {recentOrders.map((order) => {
-                const customer = UserStore.getById(order.userId);
-                const product = ProductStore.getById(order.productId);
+                const customer = (order as any).user;
+                const product = (order as any).product;
                 return (
                   <tr key={order.id} className="hover:bg-white/[0.02] transition-colors">
                     <td className="px-6 py-4">
@@ -138,8 +137,8 @@ export default function AdminDashboard() {
                           </span>
                         </div>
                         <div>
-                          <p className="text-sm text-white">{customer?.name || 'Unknown'}</p>
-                          <p className="text-xs text-slate-500">{customer?.email}</p>
+                          <p className="text-sm text-white">{customer?.name || order.buyerEmail || 'Unknown'}</p>
+                          <p className="text-xs text-slate-500">{customer?.email || order.buyerEmail}</p>
                         </div>
                       </div>
                     </td>

@@ -5,15 +5,13 @@ import {
 } from 'lucide-react';
 import { useOrders } from '../../contexts/OrderContext';
 import { useToast } from '../../contexts/ToastContext';
-import { WebhookStore } from '../../lib/datastore';
 
 export default function WebhookConfig() {
-  const { processWarriorPlusWebhook } = useOrders();
+  const { processWarriorPlusWebhook, webhookEvents } = useOrders();
   const { addToast } = useToast();
   const [copied, setCopied] = useState(false);
   const [testResult, setTestResult] = useState<{ success: boolean; message: string } | null>(null);
   const [showInstructions, setShowInstructions] = useState(true);
-  const [webhookEvents, setWebhookEvents] = useState(WebhookStore.getAll());
 
   // Simulated webhook form
   const [wpAction, setWpAction] = useState('sale');
@@ -32,7 +30,7 @@ export default function WebhookConfig() {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const handleTestWebhook = () => {
+  const handleTestWebhook = async () => {
     const payload: Record<string, string> = {
       WP_ACTION: wpAction,
       WP_BUYER_EMAIL: wpBuyerEmail,
@@ -43,9 +41,8 @@ export default function WebhookConfig() {
       WP_PAYMENT_STATUS: 'Completed',
     };
 
-    const result = processWarriorPlusWebhook(payload);
+    const result = await processWarriorPlusWebhook(payload);
     setTestResult(result);
-    setWebhookEvents(WebhookStore.getAll());
 
     if (result.success) {
       addToast({ type: 'success', title: 'Webhook Processed', message: result.message });

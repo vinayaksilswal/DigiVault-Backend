@@ -30,7 +30,7 @@ export default function SignupPage() {
     return { score, label: labels[score], color: colors[score] };
   })();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
 
@@ -48,8 +48,8 @@ export default function SignupPage() {
     }
 
     setIsLoading(true);
-    setTimeout(() => {
-      const result = signup(name, email, password);
+    try {
+      const result = await signup(name, email, password);
       setIsLoading(false);
       if (result.success) {
         addToast({ type: 'success', title: 'Account created!', message: 'Welcome to DigiVault. Start exploring our products.' });
@@ -57,7 +57,10 @@ export default function SignupPage() {
       } else {
         setError(result.error || 'Signup failed');
       }
-    }, 600);
+    } catch (err: any) {
+      setIsLoading(false);
+      setError(err.message || 'Signup failed');
+    }
   };
 
   return (

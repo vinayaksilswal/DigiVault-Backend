@@ -51,13 +51,11 @@ export default function CheckoutPage() {
     );
   }
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsPaying(true);
 
-    setTimeout(() => {
-      let activeUserId = user?.id;
-
+    try {
       // Guest checkout: create a customer account first
       if (!isAuthenticated) {
         if (!name || !email || !password) {
@@ -70,7 +68,7 @@ export default function CheckoutPage() {
           return;
         }
 
-        const signupResult = signup(name, email, password);
+        const signupResult = await signup(name, email, password);
         if (!signupResult.success) {
           addToast({
             type: 'error',
@@ -80,29 +78,12 @@ export default function CheckoutPage() {
           setIsPaying(false);
           return;
         }
-
-        // Get the newly created user from datastore
-        const users = JSON.parse(localStorage.getItem('dv_users') || '[]');
-        const newUser = users.find((u: any) => u.email.toLowerCase() === email.toLowerCase());
-        activeUserId = newUser?.id;
       }
 
-      if (!activeUserId) {
-        addToast({
-          type: 'error',
-          title: 'Error',
-          message: 'Could not resolve customer account.',
-        });
-        setIsPaying(false);
-        return;
-      }
-
-      // Create Order
-      createOrder({
-        userId: activeUserId,
+      // Create Order on Backend (JWT token automatically sent in header)
+      await createOrder({
         productId: product.id,
         amount: product.price,
-        status: 'completed',
         source: 'stripe',
       });
 
@@ -114,7 +95,14 @@ export default function CheckoutPage() {
 
       setIsPaying(false);
       navigate('/dashboard'); // Go directly to dashboard library
-    }, 1500);
+    } catch (err: any) {
+      addToast({
+        type: 'error',
+        title: 'Checkout Failed',
+        message: err.message || 'Payment simulation failed.',
+      });
+      setIsPaying(false);
+    }
   };
 
   return (
